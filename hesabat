@@ -1,46 +1,12 @@
-muddet_tesiri = (temiz.groupby(["mehsul_tipi", "muddet_ay"])["illik_faiz"]
-                 .mean().unstack(0).reset_index())
-excel_yolu = QOVLUQ / "Qrup4_hesabat.xlsx"
-vereqler = {
-    "Təmiz məlumat": temiz,
-    "Kredit faizləri": kredit_faiz.reset_index(),
-    "Əmanət faizləri": emanet_faiz.reset_index(),
-    "Kredit 5000 AZN 24 ay": kredit_24.drop(columns=["mehsul_tipi"]),
-    "Əmanət 3000 AZN 12 ay": emanet_12.drop(columns=["mehsul_tipi"]),
-    "Müddətin təsiri": muddet_tesiri,
-    "Model": model_netice.reset_index(),
-}
-with pd.ExcelWriter(excel_yolu, engine="openpyxl") as yaz:
-    for ad, cedvel in vereqler.items():
-        cedvel.round(3).to_excel(yaz, sheet_name=ad, index=False)
-        ws = yaz.sheets[ad]
-        ws.freeze_panes = "A2"
-        for sutun in ws.columns:
-            en = max((len(str(x.value)) for x in sutun if x.value is not None), default=10)
-            ws.column_dimensions[sutun[0].column_letter].width = min(en + 3, 32)
-
 metn = f"""KREDİT VƏ ƏMANƏT MÜQAYİSƏSİ — QRUP 4
-
 1. Məqsəd: 5000 AZN, 24 aylıq kredit və 3000 AZN, 12 aylıq əmanət üçün daha sərfəli bankı müəyyən etmək və müddətin faizə təsirini araşdırmaq.
-
 2. Məlumat: İlkin faylda {len(ham)} sətir və {len(ham.columns)} sütun var idi. Yazılış uyğunsuzluğu düzəldildi, təkrar sətir silindi, 50%-dən böyük faiz dəyəri boş qəbul edilərək eyni bankın qonşu müddətlərinin interpolasiyası ilə dolduruldu. Boş minimum məbləğ eyni bank və məhsul qrupunun medianı ilə tamamlandı. Təmiz məlumatda {len(temiz)} sətir qaldı.
-
 3. Kredit nəticəsi: 5000 AZN, 24 ay üçün ən sərfəli təklif {en_kredit['bank']} bankıdır. İllik faiz {en_kredit['illik_faiz']:.1f}%, aylıq ödəniş {en_kredit['ayliq_odenis']:.2f} AZN, ümumi artıq ödəniş {en_kredit['artiq_odenis']:.2f} AZN-dir.
-
 4. Əmanət nəticəsi: 3000 AZN, 12 ay üçün ən yüksək hesablanmış qazanc {en_emanet['bank']} bankındadır. İllik faiz {en_emanet['illik_faiz']:.1f}%, müddət sonu məbləğ {en_emanet['son_mebleg']:.2f} AZN, qazanc {en_emanet['qazanc']:.2f} AZN-dir.
-
 5. Qrafiklər: Kredit faizi müddət üzrə, əmanət faizi müddət üzrə və 24 aylıq kredit faizlərinin banklar üzrə müqayisəsi üçün 3 qrafik yaradılıb. Qrafiklər banklar arasındakı faiz fərqlərini və müddət üzrə dəyişməni göstərir.
-
 6. Model: Kredit və əmanət üçün ayrıca xətti reqressiya qurulub. Hər məhsul üzrə 24 müşahidənin hamısından istifadə edilib; ayrıca test qrupu olmadığından modelin yeni məlumatlarda proqnoz gücü tam yoxlanılmayıb. Bank dəyişəni əlavə ediləndə modelin uyğunluğu yüksəlir; kiçik məlumat dəsti səbəbindən nəticələr ehtiyatla şərh olunmalıdır.
-
 7. Məhdudiyyətlər və mənbələr: Rəqəmlər uydurmadır və real banklara aid deyil. Bank B-nin 36 aylıq kredit faizi 11.0% kimi interpolasiya edilmiş təxmindir. Kredit hesablaması sadə annuitet düsturuna, əmanət hesablaması isə faizin hər ay kapitallaşmasına əsaslanır; komissiyalar və digər real bank şərtləri nəzərə alınmayıb. Mənbə: “Python ilə Məlumatların Təhlili”, Fəsil 6–9, 11–13, 17, 19, 21; OpenStax, Principles of Finance 2e, bölmə 8.3.
-
 AI istifadəsi: Süni intellekt ilkin kod strukturunun və mətnin hazırlanmasına kömək üçün istifadə olunub. Kod qrup tərəfindən yoxlanmalı, işlədilməli və müdafiədə izah edilməlidir.
 """
 (QOVLUQ / "Qrup4_1_sehifelik_xulase.txt").write_text(metn, encoding="utf-8")
-
-print("\nHAZIRDIR")
-print("Excel:", excel_yolu.name)
-print("Təmiz CSV: qrup4_temiz.csv")
-print("Hesabat: Qrup4_1_sehifelik_xulase.txt")
-print("Tövsiyə:", en_kredit["bank"], "(kredit);", en_emanet["bank"], "(əmanət)")
+print(f"\nHAZIRDIR\nExcel: {excel_yolu.name}\nTəmiz CSV: qrup4_temiz.csv\nHesabat: Qrup4_1_sehifelik_xulase.txt\nTövsiyə: {en_kredit['bank']} (kredit); {en_emanet['bank']} (əmanət)")
